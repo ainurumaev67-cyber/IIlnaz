@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TinyWebDB Viewer — Получение данных из App Inventor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 650px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: transform 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .card:hover {
+            transform: scale(1.01);
+        }
+
+        .header {
+            background: #1e2a3e;
+            padding: 28px 28px 20px 28px;
+            color: white;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 1.85rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #ffb347;
+            background: linear-gradient(135deg, #ffb347, #ff8c1a);
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .sub {
+            margin-top: 10px;
+            opacity: 0.75;
+            font-size: 0.9rem;
+            font-weight: 400;
+            border-left: 3px solid #ffb347;
+            padding-left: 12px;
+        }
+
+        .content {
+            padding: 32px 28px 38px;
+        }
+
+        .info-note {
+            background: #eef3ff;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            font-size: 0.85rem;
+            color: #1e3a5f;
+            border: 1px solid #cddfef;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .info-note svg {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .tag-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #1e2a3e;
+            font-size: 0.9rem;
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #tagInput {
+            flex: 3;
+            min-width: 180px;
+            padding: 15px 18px;
+            font-size: 1rem;
+            border: 2px solid #dee4ec;
+            border-radius: 44px;
+            background: white;
+            transition: all 0.2s;
+            font-weight: 500;
+            outline: none;
+            color: #0a1c2f;
+        }
+
+        #tagInput:focus {
+            border-color: #ff8c1a;
+            box-shadow: 0 0 0 3px rgba(255, 140, 26, 0.2);
+        }
+
+        button {
+            background: #1e2a3e;
+            border: none;
+            padding: 15px 28px;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        button:hover {
+            background: #ff8c1a;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 18px -8px rgba(255, 140, 26, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result-area {
+            background: #f8fafd;
+            border-radius: 32px;
+            padding: 10px 0 10px 0;
+            margin-top: 16px;
+            border: 1px solid #e2edf7;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 8px 20px 0 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4a627a;
+            font-weight: 600;
+        }
+
+        .result-value {
+            padding: 20px 24px 24px 24px;
+            word-break: break-word;
+            white-space: pre-wrap;
+            font-size: 1.05rem;
+            line-height: 1.45;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            background: #ffffff;
+            margin: 12px 16px 16px 16px;
+            border-radius: 24px;
+            border: 1px solid #eef2f8;
+            color: #0b2b44;
+            font-weight: 500;
+        }
+
+        .empty-value {
+            color: #8ba0bc;
+            font-style: italic;
+            font-weight: normal;
+        }
+
+        .tag-badge {
+            background: #e9edf2;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            font-family: monospace;
+            color: #1f3b4c;
+        }
+
+        .status-message {
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            border-radius: 28px;
+            margin: 12px 16px 0 16px;
+            background: #f0f4f9;
+            color: #2c577c;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(30, 42, 62, 0.2);
+            border-radius: 50%;
+            border-top-color: #ff8c1a;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px 24px 24px;
+            font-size: 0.7rem;
+            color: #7089a8;
+            border-top: 1px solid #e2edf7;
+            background: #ffffffcc;
+        }
+
+        @media (max-width: 520px) {
+            .card {
+                border-radius: 32px;
+            }
+            .content {
+                padding: 24px 20px;
+            }
+            button {
+                padding: 12px 20px;
+            }
+        }
+
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .example-chip {
+            background: #eef2fa;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #1f4973;
+        }
+
+        .example-chip:hover {
+            background: #ffd9b5;
+            color: #a34200;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>
+            📦 TinyWebDB Viewer
+            <span>App Inventor</span>
+        </h1>
+        <div class="sub">
+            Получение данных из облачного хранилища MIT App Inventor
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="info-note">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#f08717" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 16V12" stroke="#f08717" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M12 8H12.01" stroke="#f08717" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>Используйте тег, который был сохранён через приложение App Inventor с компонентом TinyWebDB.<br> <strong>Сервис по умолчанию:</strong> <code>https://tinywebdb.appinventor.space/</code> (публичный тестовый сервер).</span>
+        </div>
+
+        <div class="tag-input-group">
+            <label>
+                🔖 Тег (ключ)
+            </label>
+            <div class="input-wrapper">
+                <input type="text" id="tagInput" placeholder="например: temperature, user_score, note_1" value="demo_greeting">
+                <button id="fetchBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9L12 15L18 9"/>
+                    </svg>
+                    Получить значение
+                </button>
+            </div>
+            <div class="example-tags">
+                <span style="font-size:0.7rem; color:#617e9e;">📌 примеры:</span>
+                <span class="example-chip" data-tag="demo_greeting">demo_greeting</span>
+                <span class="example-chip" data-tag="temperature">temperature</span>
+                <span class="example-chip" data-tag="user_score">user_score</span>
+                <span class="example-chip" data-tag="my_note">my_note</span>
+                <span class="example-chip" data-tag="counter">counter</span>
+            </div>
+        </div>
+
+        <div class="result-area">
+            <div class="result-header">
+                <span>📥 Полученные данные</span>
+                <span class="tag-badge" id="activeTagBadge">—</span>
+            </div>
+            <div id="resultValue" class="result-value">
+                <span class="empty-value">Нажмите «Получить значение»</span>
+            </div>
+            <div id="statusMessage" class="status-message">
+                ⚡️ Ожидание запроса
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚙️ Работает с публичным сервером TinyWebDB (App Inventor).<br>
+        Формат ответа: JSON { "tag": "ключ", "value": "данные" }
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // Настройки TinyWebDB
+        // Стандартный URL для GET запроса значения по тегу: 
+        // https://tinywebdb.appinventor.space/getvalue?tag=XXXXX
+        const TINYDB_BASE_URL = 'https://tinywebdb.appinventor.space/getvalue';
+
+        // Элементы DOM
+        const tagInput = document.getElementById('tagInput');
+        const fetchBtn = document.getElementById('fetchBtn');
+        const resultValueDiv = document.getElementById('resultValue');
+        const statusMessageDiv = document.getElementById('statusMessage');
+        const activeTagBadge = document.getElementById('activeTagBadge');
+
+        // Вспомогательная функция обновления UI статуса
+        function setStatus(type, message, isLoading = false) {
+            if (isLoading) {
+                statusMessageDiv.innerHTML = `<div class="loader" style="margin-right:6px;"></div> <span>${message}</span>`;
+                statusMessageDiv.style.background = "#f0f4f9";
+                statusMessageDiv.style.color = "#1f4973";
+                return;
+            }
+            let icon = '';
+            if (type === 'success') icon = '✅ ';
+            else if (type === 'error') icon = '❌ ';
+            else if (type === 'info') icon = 'ℹ️ ';
+            else icon = '⚡️ ';
+            statusMessageDiv.innerHTML = `${icon}<span>${message}</span>`;
+            if (type === 'error') {
+                statusMessageDiv.style.background = "#ffe9e6";
+                statusMessageDiv.style.color = "#b13e3e";
+            } else if (type === 'success') {
+                statusMessageDiv.style.background = "#e6f7ec";
+                statusMessageDiv.style.color = "#1f6e43";
+            } else {
+                statusMessageDiv.style.background = "#f0f4f9";
+                statusMessageDiv.style.color = "#2c577c";
+            }
+        }
+
+        // Очистка статуса по умолчанию (не сбрасывать полностью)
+        function resetToIdle() {
+            // не трогаем если нет активной загрузки
+        }
+
+        // Функция получения данных с TinyWebDB по тегу (поддержка CORS, JSONP не требуется - сервер отдаёт JSON с CORS?)
+        // Публичный сервер tinywebdb.appinventor.space поддерживает CORS, но может быть добавлен fallback через прокси не нужен
+        // Мы используем стандартный fetch с режимом cors.
+        async function fetchValueFromTinyDB(tag) {
+            if (!tag || tag.trim() === "") {
+                throw new Error("Тег не может быть пустым");
+            }
+            const encodedTag = encodeURIComponent(tag.trim());
+            const url = `${TINYDB_BASE_URL}?tag=${encodedTag}`;
+            
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000); // 8 секунд таймаут
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    signal: controller.signal,
+                    mode: 'cors',   // явно cors
+                });
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ошибка ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                // Ожидаемый формат от TinyWebDB: { "tag": "тег", "value": "значение" }
+                // Иногда value может быть null, если тег не найден.
+                if (data && typeof data === 'object') {
+                    // Валидация: наличие поля value
+                    if ('value' in data) {
+                        return { 
+                            tag: data.tag || tag, 
+                            value: data.value,
+                            success: true 
+                        };
+                    } else {
+                        // если структура нестандартная но что-то есть
+                        return { tag: tag, value: data, success: true };
+                    }
+                } else {
+                    throw new Error("Неожиданный формат ответа от сервера");
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                if (err.name === 'AbortError') {
+                    throw new Error("Превышено время ожидания ответа от TinyWebDB");
+                }
+                throw err;
+            }
+        }
+
+        // Отображение полученного значения в интерфейсе
+        function renderResult(tag, value) {
+            activeTagBadge.innerText = tag;
+            if (value === undefined || value === null || value === "") {
+                resultValueDiv.innerHTML = `<span class="empty-value">⛔️ Значение отсутствует (null или пустая строка)</span>`;
+                return;
+            }
+            
+            let displayValue;
+            if (typeof value === 'object') {
+                try {
+                    displayValue = JSON.stringify(value, null, 2);
+                } catch(e) {
+                    displayValue = String(value);
+                }
+            } else {
+                displayValue = String(value);
+            }
+            
+            // Форматирование для читаемости длинных строк
+            if (displayValue.length > 350) {
+                displayValue = displayValue.substring(0, 350) + '… (обрезано)';
+            }
+            
+            // Показываем красиво, с поддержкой переносов
+            resultValueDiv.innerHTML = `<span style="font-family: inherit;">${escapeHtml(displayValue)}</span>`;
+            // если значение — число или булево, оставляем стиль
+        }
+        
+        // Простой экранирование html для безопасности
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/`/g, '&#96;')
+                .replace(/\n/g, '<br>');
+        }
+
+        // Основная функция получения и обновления
+        async function loadDataFromTinyDB() {
+            const rawTag = tagInput.value;
+            const trimmedTag = rawTag.trim();
+            
+            if (trimmedTag === "") {
+                setStatus('error', 'Ошибка: введите тег (ключ) для поиска в TinyWebDB', false);
+                resultValueDiv.innerHTML = `<span class="empty-value">⚠️ Укажите тег</span>`;
+                activeTagBadge.innerText = '—';
+                return;
+            }
+            
+            // Запуск загрузки
+            setStatus('info', `Запрос к серверу TinyWebDB для тега «${escapeHtml(trimmedTag)}»...`, true);
+            resultValueDiv.innerHTML = `<div style="display:flex; justify-content:center; padding:12px;"><div class="loader"></div> <span style="margin-left:12px;">Загрузка данных...</span></div>`;
+            activeTagBadge.innerText = trimmedTag;
+            
+            try {
+                const result = await fetchValueFromTinyDB(trimmedTag);
+                // успешный ответ
+                let finalValue = result.value;
+                // TinyWebDB часто возвращает null, если тег не задан ранее.
+                if (finalValue === null) {
+                    setStatus('info', `Тег «${trimmedTag}» существует, но значение равно null (не сохранено)`, false);
+                    renderResult(trimmedTag, null);
+                } else {
+                    setStatus('success', `Данные для тега «${trimmedTag}» успешно получены`, false);
+                    renderResult(trimmedTag, finalValue);
+                }
+            } catch (error) {
+                console.error("TinyWebDB fetch error:", error);
+                let errorMessage = error.message || "Неизвестная ошибка";
+                if (errorMessage.includes("Failed to fetch") || errorMessage.includes("NetworkError")) {
+                    errorMessage = "Не удалось связаться с сервером TinyWebDB. Проверьте интернет или CORS. Публичный сервер может быть недоступен.";
+                } else if (errorMessage.includes("Unexpected end of JSON")) {
+                    errorMessage = "Сервер вернул некорректный JSON. Попробуйте другой тег.";
+                }
+                setStatus('error', `Ошибка: ${errorMessage}`, false);
+                resultValueDiv.innerHTML = `<span class="empty-value">🚫 Не удалось получить значение. Возможно, тег отсутствует или сервер вернул ошибку.</span>`;
+                activeTagBadge.innerText = trimmedTag;
+            }
+        }
+
+        // Обработчики событий
+        fetchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            loadDataFromTinyDB();
+        });
+        
+        tagInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loadDataFromTinyDB();
+            }
+        });
+        
+        // Примеры быстрых тегов (чипы)
+        const exampleChips = document.querySelectorAll('.example-chip');
+        exampleChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const tagValue = chip.getAttribute('data-tag');
+                if (tagValue) {
+                    tagInput.value = tagValue;
+                    // автоматически выполнить запрос (по желанию — можно автоматически, но UX)
+                    loadDataFromTinyDB();
+                }
+            });
+        });
+        
+        // Небольшая демонстрация: при загрузке страницы автоматически запросить demo_greeting,
+        // если поле не пустое или изначально demo_greeting уже есть
+        window.addEventListener('load', () => {
+            // предзагрузка для демонстрации (необязательно)
+            // покажем что система работает - автоматический запрос демо-тега
+            const demoVal = tagInput.value.trim();
+            if (demoVal === "demo_greeting") {
+                // загружаем демонстрационные данные, чтобы увидеть работу
+                setTimeout(() => {
+                    loadDataFromTinyDB();
+                }, 200);
+            }
+        });
+    })();
+</script>
+</body>
+</html>
